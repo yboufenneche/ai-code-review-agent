@@ -1,0 +1,18 @@
+stages: [test, review]
+test:
+  image: python:3.12-slim
+  stage: test
+  script: [python -m unittest discover -s tests -v]
+review:
+  stage: review
+  tags: [private-review]
+  resource_group: code-review
+  script:
+    - python3 -m agent.main
+  artifacts:
+    paths: [review-report.json]
+    expire_in: 1 day
+    when: always
+  rules:
+    - if: '$CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && ($CI_PIPELINE_SOURCE == "trigger" || $CI_PIPELINE_SOURCE == "web")'
+  allow_failure: true
